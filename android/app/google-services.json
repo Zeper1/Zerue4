@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "736985476843",
+    "project_id": "zerue-app-cd90e",
+    "storage_bucket": "zerue-app-cd90e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:736985476843:android:771a3d52b5cb557fe6d8ae",
+        "android_client_info": {
+          "package_name": "com.example.myapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCy09QSfzclK3JLmqifXzUeoJn4tl0bp2I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:736985476843:android:bb01923e1a6940f4e6d8ae",
+        "android_client_info": {
+          "package_name": "com.example.zerue_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCy09QSfzclK3JLmqifXzUeoJn4tl0bp2I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,16 +1,18 @@
-# myapp
+# Zerue App
 
-A new Flutter project.
+A Flutter project for tracking work hours on film sets.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+1. **Enable Email/Password Authentication:** In your Firebase console, go to Authentication > Sign-in method and enable the Email/Password provider.
 
-A few resources to get you started if this is your first Flutter project:
+2. **Publish Security Rules:** Publish the `firestore.rules` and `storage.rules` files to your Firebase project.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+3. **Run the App and Sign In:** Run the app and sign in with a new email and password. A new user with the "worker" role will be created.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+4. **Test the Workflow:**
+    - Go to the "Today" tab and tap "Entrar" to start a new workday.
+    - Tap "Pausa" and "Reanudar" to record a meal break.
+    - Tap "Salir" to end the workday.
+    - Go to the "Resumen" tab to see the calculated totals for the day.
+    - Go to the "Cal" tab to see the day's entry.

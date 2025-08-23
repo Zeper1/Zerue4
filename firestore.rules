@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isProducer() { return isSignedIn() && userDoc().data.role == "production"; }
+
+    match /users/{uid} {
+      allow read: if isProducer() || (isSignedIn() && request.auth.uid == uid);
+      allow create: if isSignedIn();
+      allow update, delete: if request.auth.uid == uid || isProducer();
+    }
+
+    match /projects/{projectId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isProducer();
+
+      match /{document=**} {
+        allow read: if isSignedIn();
+        allow create, update, delete: if isProducer();
+      }
+    }
+  }
+}
