@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:myapp/screens/today_screen.dart';
-import 'package:myapp/screens/calendar_screen.dart';
-import 'package:myapp/screens/summary_screen.dart';
+import 'package:zerue_app/screens/today_screen.dart';
+import 'package:zerue_app/screens/calendar_screen.dart';
+import 'package:zerue_app/screens/summary_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

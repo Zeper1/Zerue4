@@ -1,6 +1,6 @@
 import 'dart:math';
-import 'package:myapp/models/ruleset.dart';
-import 'package:myapp/models/workday.dart';
+import 'package:zerue_app/models/ruleset.dart';
+import 'package:zerue_app/models/workday.dart';
 
 Totals computeTotals(List<Event> events, RuleSet rules) {
   if (events.isEmpty) {

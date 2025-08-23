@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart'; // <- kReleaseMode, kDebugMode, etc.
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
-import 'package:myapp/screens/auth_screen.dart';
-import 'package:myapp/screens/home_screen.dart';
+import 'package:zerue_app/screens/auth_screen.dart';
+import 'package:zerue_app/screens/home_screen.dart';
 import 'firebase_options.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,76 +14,18 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  if (kDebugMode) {
-    await _seedDemoData();
-  }
+  // Activate App Check
+  await FirebaseAppCheck.instance.activate(
+    // Use the site key you generated in the Google Cloud console.
+    webProvider: ReCaptchaEnterpriseProvider('6LfKLK8rAAAAAMJrLb0LQjfFJj-MjoYaOMRmR5g9'),
+    // Use the debug provider for Android during development.
+    androidProvider: kReleaseMode
+    ? AndroidProvider.playIntegrity   // producción (release)
+    : AndroidProvider.debug,          // desarrollo (debug/emulador/CI)
+    appleProvider: AppleProvider.debug,
+  );
 
   runApp(const MyApp());
-}
-
-Future<void> _seedDemoData() async {
-  final db = FirebaseFirestore.instance;
-  final auth = FirebaseAuth.instance;
-
-  // Create demo project if it doesn't exist
-  final projectRef = db.collection('projects').doc('demo-project');
-  if (!(await projectRef.get()).exists) {
-    await projectRef.set({
-      'name': 'Demo Project',
-      'status': 'active',
-      'createdAt': Timestamp.now(),
-    });
-  }
-
-  // Create rulesets
-  final rulesetsRef = projectRef.collection('rulesets');
-  await rulesetsRef.doc('plato').set({
-    'name': 'Plató 9h',
-    'base_hours': 9,
-    'meal_break_required_minutes': 30,
-    'rounding_minutes': 5,
-    'overtime_tiers': [{'gt_hours': 9, 'label': 'extra1'}, {'gt_hours': 10, 'label': 'extra2'}]
-  });
-    await rulesetsRef.doc('exterior').set({
-    'name': 'Exterior 10h',
-    'base_hours': 10,
-    'meal_break_required_minutes': 60,
-    'rounding_minutes': 15,
-    'overtime_tiers': [{'gt_hours': 10, 'label': 'extra1'}, {'gt_hours': 12, 'label': 'extra2'}]
-  });
-  await rulesetsRef.doc('turno').set({
-    'name': 'Turno 8h',
-    'base_hours': 8,
-    'meal_break_required_minutes': 30,
-    'rounding_minutes': 0,
-    'overtime_tiers': [{'gt_hours': 8, 'label': 'extra1'}]
-  });
-
-  // Create schedule and order for today
-  if (auth.currentUser != null) {
-    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    final scheduleRef = projectRef.collection('schedules').doc(today);
-    await scheduleRef.set({
-      'type': 'plato',
-      'assignments': {
-        auth.currentUser!.uid: {'stage': 'Plató A', 'shift': '08:00-17:00'}
-      },
-      'locations': [
-        {'name': 'Plató A', 'lat': 40.416775, 'lng': -3.703790, 'radius_m': 100}
-      ]
-    });
-
-    final orderRef = projectRef.collection('orders').doc(today);
-    await orderRef.set({
-      'pdfUrl': '',
-      'parsed': {
-        'callTimesByUser': {auth.currentUser!.uid: '07:30'},
-        'phones': [],
-        'notes': [],
-        'locations': []
-      }
-    });
-  }
 }
 
 class MyApp extends StatelessWidget {

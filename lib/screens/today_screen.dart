@@ -5,12 +5,12 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:myapp/models/schedule.dart';
-import 'package:myapp/models/order.dart';
-import 'package:myapp/models/workday.dart';
-import 'package:myapp/services/db.dart';
-import 'package:myapp/utils/timecalc.dart';
-import 'package:myapp/models/ruleset.dart';
+import 'package:zerue_app/models/schedule.dart';
+import 'package:zerue_app/models/order.dart';
+import 'package:zerue_app/models/workday.dart';
+import 'package:zerue_app/services/db.dart';
+import 'package:zerue_app/utils/timecalc.dart';
+import 'package:zerue_app/models/ruleset.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});

@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:myapp/models/user.dart';
-import 'package:myapp/models/project.dart';
-import 'package:myapp/models/ruleset.dart';
-import 'package:myapp/models/schedule.dart';
-import 'package:myapp/models/order.dart';
-import 'package:myapp/models/workday.dart';
+import 'package:zerue_app/models/user.dart';
+import 'package:zerue_app/models/project.dart';
+import 'package:zerue_app/models/ruleset.dart';
+import 'package:zerue_app/models/schedule.dart';
+import 'package:zerue_app/models/order.dart';
+import 'package:zerue_app/models/workday.dart';
 
 class DatabaseService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;

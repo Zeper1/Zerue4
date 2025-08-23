@@ -48,17 +48,17 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyDAZEdxQKfrGY8QFDGKrat45GPm5HV_p9Y',
-    appId: '1:736985476843:web:4a66585a8e71a24ee6d8ae',
+    appId: '1:736985476843:web:540cd38b29ea7644e6d8ae',
     messagingSenderId: '736985476843',
     projectId: 'zerue-app-cd90e',
     authDomain: 'zerue-app-cd90e.firebaseapp.com',
     storageBucket: 'zerue-app-cd90e.firebasestorage.app',
-    measurementId: 'G-VYM5XR1RKK',
+    measurementId: 'G-R9NB5F4YYN',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCy09QSfzclK3JLmqifXzUeoJn4tl0bp2I',
-    appId: '1:736985476843:android:771a3d52b5cb557fe6d8ae',
+    appId: '1:736985476843:android:d1cf2c6f25b25d11e6d8ae',
     messagingSenderId: '736985476843',
     projectId: 'zerue-app-cd90e',
     storageBucket: 'zerue-app-cd90e.firebasestorage.app',
@@ -66,11 +66,10 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAWXYRYEoQxW59XDkTJu8UVG5fWiO_PNPE',
-    appId: '1:736985476843:ios:ac1fb30943d04e1de6d8ae',
+    appId: '1:736985476843:ios:8526ae3c9e578a9ce6d8ae',
     messagingSenderId: '736985476843',
     projectId: 'zerue-app-cd90e',
     storageBucket: 'zerue-app-cd90e.firebasestorage.app',
     iosBundleId: 'com.zeper.zerue',
   );
-
 }

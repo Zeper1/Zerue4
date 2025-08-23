@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:myapp/models/schedule.dart';
-import 'package:myapp/services/db.dart';
+import 'package:zerue_app/models/schedule.dart';
+import 'package:zerue_app/services/db.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
