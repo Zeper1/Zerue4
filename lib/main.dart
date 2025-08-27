@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart'; // <- kReleaseMode, kDebugMode, etc.
+import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:zerue_app/providers/date_provider.dart';
 import 'package:zerue_app/screens/auth_screen.dart';
 import 'package:zerue_app/screens/home_screen.dart';
 import 'firebase_options.dart';
@@ -14,18 +16,18 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Activate App Check
   await FirebaseAppCheck.instance.activate(
-    // Use the site key you generated in the Google Cloud console.
     webProvider: ReCaptchaEnterpriseProvider('6LfKLK8rAAAAAMJrLb0LQjfFJj-MjoYaOMRmR5g9'),
-    // Use the debug provider for Android during development.
-    androidProvider: kReleaseMode
-    ? AndroidProvider.playIntegrity   // producción (release)
-    : AndroidProvider.debug,          // desarrollo (debug/emulador/CI)
-    appleProvider: AppleProvider.debug,
+    androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+    appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
   );
 
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => DateProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

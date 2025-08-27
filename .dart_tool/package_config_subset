@@ -218,6 +218,10 @@ ndef_record
 3.7
 file:///home/user/.pub-cache/hosted/pub.dev/ndef_record-1.2.1/
 file:///home/user/.pub-cache/hosted/pub.dev/ndef_record-1.2.1/lib/
+nested
+2.12
+file:///home/user/.pub-cache/hosted/pub.dev/nested-1.0.0/
+file:///home/user/.pub-cache/hosted/pub.dev/nested-1.0.0/lib/
 nfc_manager
 3.7
 file:///home/user/.pub-cache/hosted/pub.dev/nfc_manager-4.0.2/
@@ -270,6 +274,10 @@ plugin_platform_interface
 3.0
 file:///home/user/.pub-cache/hosted/pub.dev/plugin_platform_interface-2.1.8/
 file:///home/user/.pub-cache/hosted/pub.dev/plugin_platform_interface-2.1.8/lib/
+provider
+2.12
+file:///home/user/.pub-cache/hosted/pub.dev/provider-6.1.5+1/
+file:///home/user/.pub-cache/hosted/pub.dev/provider-6.1.5+1/lib/
 share_plus
 3.4
 file:///home/user/.pub-cache/hosted/pub.dev/share_plus-11.1.0/
@@ -278,6 +286,10 @@ share_plus_platform_interface
 2.18
 file:///home/user/.pub-cache/hosted/pub.dev/share_plus_platform_interface-6.1.0/
 file:///home/user/.pub-cache/hosted/pub.dev/share_plus_platform_interface-6.1.0/lib/
+simple_gesture_detector
+2.12
+file:///home/user/.pub-cache/hosted/pub.dev/simple_gesture_detector-0.2.1/
+file:///home/user/.pub-cache/hosted/pub.dev/simple_gesture_detector-0.2.1/lib/
 source_span
 3.1
 file:///home/user/.pub-cache/hosted/pub.dev/source_span-1.10.1/
@@ -298,6 +310,10 @@ string_scanner
 3.1
 file:///home/user/.pub-cache/hosted/pub.dev/string_scanner-1.4.1/
 file:///home/user/.pub-cache/hosted/pub.dev/string_scanner-1.4.1/lib/
+table_calendar
+3.0
+file:///home/user/.pub-cache/hosted/pub.dev/table_calendar-3.2.0/
+file:///home/user/.pub-cache/hosted/pub.dev/table_calendar-3.2.0/lib/
 term_glyph
 3.1
 file:///home/user/.pub-cache/hosted/pub.dev/term_glyph-1.2.2/

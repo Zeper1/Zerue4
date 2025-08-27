@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:zerue_app/models/user.dart';
 import 'package:zerue_app/models/project.dart';
-import 'package:zerue_app/models/ruleset.dart';
+import 'package:zerue_app/models/shift.dart';
+import 'package:zerue_app/models/user.dart';
 import 'package:zerue_app/models/schedule.dart';
 import 'package:zerue_app/models/order.dart';
 import 'package:zerue_app/models/workday.dart';
@@ -21,22 +21,44 @@ class DatabaseService {
   }
 
   // Project methods
-  Stream<Project> streamProject(String projectId) {
+  Stream<Project?> streamProject(String projectId) {
     return _db
         .collection('projects')
         .doc(projectId)
         .snapshots()
-        .map((snap) => Project.fromFirestore(snap));
+        .map((snap) => snap.exists ? Project.fromFirestore(snap) : null);
   }
 
-  // RuleSet methods
-  Stream<List<RuleSet>> streamRuleSets(String projectId) {
+  Future<void> updateProject(String projectId, Map<String, dynamic> data) {
+    return _db.collection('projects').doc(projectId).update(data);
+  }
+
+  // Shift methods
+  Stream<List<Shift>> streamShifts(String projectId) {
     return _db
         .collection('projects')
         .doc(projectId)
-        .collection('rulesets')
+        .collection('shifts')
         .snapshots()
-        .map((snap) => snap.docs.map((doc) => RuleSet.fromFirestore(doc)).toList());
+        .map((snap) => snap.docs.map((doc) => Shift.fromFirestore(doc)).toList());
+  }
+
+  Future<void> setShift(String projectId, Shift shift) {
+    return _db
+        .collection('projects')
+        .doc(projectId)
+        .collection('shifts')
+        .doc(shift.id)
+        .set(shift.toMap());
+  }
+  
+  Future<void> deleteShift(String projectId, String shiftId) {
+    return _db
+        .collection('projects')
+        .doc(projectId)
+        .collection('shifts')
+        .doc(shiftId)
+        .delete();
   }
 
   // Schedule methods

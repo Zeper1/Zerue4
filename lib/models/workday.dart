@@ -4,7 +4,9 @@ class Workday {
   final String id;
   final String uid;
   final String date;
-  final String ruleSetKey;
+  final String? shiftId; // Link to the shift template
+  final int precallMinutes;
+  final int mealMinutes;
   final List<Event> events;
   final Totals totals;
   final String status;
@@ -14,7 +16,9 @@ class Workday {
     required this.id,
     required this.uid,
     required this.date,
-    required this.ruleSetKey,
+    this.shiftId,
+    this.precallMinutes = 0,
+    this.mealMinutes = 0,
     required this.events,
     required this.totals,
     this.status = 'draft',
@@ -22,19 +26,18 @@ class Workday {
   });
 
   factory Workday.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
+    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
     return Workday(
       id: doc.id,
       uid: data['uid'],
       date: data['date'],
-      ruleSetKey: data['ruleSetKey'],
-      events:
-          (data['events'] as List).map((event) => Event.fromMap(event)).toList(),
+      shiftId: data['shiftId'],
+      precallMinutes: (data['precallMinutes'] ?? 0).toInt(),
+      mealMinutes: (data['mealMinutes'] ?? 0).toInt(),
+      events: (data['events'] as List).map((event) => Event.fromMap(event)).toList(),
       totals: Totals.fromMap(data['totals']),
       status: data['status'] ?? 'draft',
-      adjustments: (data['adjustments'] as List)
-          .map((adj) => Adjustment.fromMap(adj))
-          .toList(),
+      adjustments: (data['adjustments'] as List? ?? []).map((adj) => Adjustment.fromMap(adj)).toList(),
     );
   }
 
@@ -42,7 +45,9 @@ class Workday {
     return {
       'uid': uid,
       'date': date,
-      'ruleSetKey': ruleSetKey,
+      'shiftId': shiftId,
+      'precallMinutes': precallMinutes,
+      'mealMinutes': mealMinutes,
       'events': events.map((e) => e.toMap()).toList(),
       'totals': totals.toMap(),
       'status': status,
@@ -66,7 +71,7 @@ class Event {
     this.lng,
   });
 
-  factory Event.fromMap(Map<String, dynamic> map) {
+   factory Event.fromMap(Map<String, dynamic> map) {
     return Event(
       kind: map['kind'],
       ts: map['ts'],
@@ -90,25 +95,28 @@ class Event {
 class Totals {
   final int workedMin;
   final int baseMin;
-  final int extra1Min;
-  final int extra2Min;
+  final int bank1xMin;
+  final int bank15Min;
+  final double comp15Min;
   final int debtMin;
 
   Totals({
     this.workedMin = 0,
     this.baseMin = 0,
-    this.extra1Min = 0,
-    this.extra2Min = 0,
+    this.bank1xMin = 0,
+    this.bank15Min = 0,
+    this.comp15Min = 0.0,
     this.debtMin = 0,
   });
 
   factory Totals.fromMap(Map<String, dynamic> map) {
     return Totals(
-      workedMin: map['workedMin'] ?? 0,
-      baseMin: map['baseMin'] ?? 0,
-      extra1Min: map['extra1Min'] ?? 0,
-      extra2Min: map['extra2Min'] ?? 0,
-      debtMin: map['debtMin'] ?? 0,
+      workedMin: (map['workedMin'] ?? 0).toInt(),
+      baseMin: (map['baseMin'] ?? 0).toInt(),
+      bank1xMin: (map['bank1xMin'] ?? 0).toInt(),
+      bank15Min: (map['bank15Min'] ?? 0).toInt(),
+      comp15Min: (map['comp15Min'] ?? 0.0).toDouble(),
+      debtMin: (map['debtMin'] ?? 0).toInt(),
     );
   }
 
@@ -116,8 +124,9 @@ class Totals {
     return {
       'workedMin': workedMin,
       'baseMin': baseMin,
-      'extra1Min': extra1Min,
-      'extra2Min': extra2Min,
+      'bank1xMin': bank1xMin,
+      'bank15Min': bank15Min,
+      'comp15Min': comp15Min,
       'debtMin': debtMin,
     };
   }

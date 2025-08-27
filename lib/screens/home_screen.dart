@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:zerue_app/providers/date_provider.dart';
 import 'package:zerue_app/screens/today_screen.dart';
 import 'package:zerue_app/screens/calendar_screen.dart';
 import 'package:zerue_app/screens/summary_screen.dart';
@@ -10,25 +12,37 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
-  static const List<Widget> _widgetOptions = <Widget>[
-    TodayScreen(),
-    CalendarScreen(),
-    SummaryScreen(),
-  ];
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   void _onItemTapped(int index) {
     setState(() {
-      _selectedIndex = index;
+      _tabController.index = index;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: _widgetOptions.elementAt(_selectedIndex),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          const TodayScreen(),
+          CalendarScreen(tabController: _tabController), // Pass controller
+          const SummaryScreen(),
+        ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
@@ -45,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Resumen',
           ),
         ],
-        currentIndex: _selectedIndex,
+        currentIndex: _tabController.index,
         onTap: _onItemTapped,
       ),
     );
