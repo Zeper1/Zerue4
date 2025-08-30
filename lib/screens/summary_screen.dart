@@ -1,5 +1,3 @@
-// lib/screens/summary_screen.dart
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -7,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zerue_app/models/workday.dart';
 import 'package:zerue_app/services/db.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:share_plus/share_plus.dart'; // XFile viene re-exportado aquí
 
 class SummaryScreen extends StatefulWidget {
   const SummaryScreen({super.key});
@@ -19,7 +17,6 @@ class SummaryScreen extends StatefulWidget {
 class _SummaryScreenState extends State<SummaryScreen> {
   final db = DatabaseService();
   final uid = FirebaseAuth.instance.currentUser!.uid;
-
   String? activeProjectId;
   List<Workday> _workdays = [];
 
@@ -41,77 +38,67 @@ class _SummaryScreenState extends State<SummaryScreen> {
 
   void _fetchWorkdays() {
     if (activeProjectId == null) return;
-
-    final todayId = DateFormat('yyyyMMdd').format(DateTime.now());
-    final workdayId = '${uid}_$todayId';
-
+    final workdayId = '${uid}_${DateFormat('yyyyMMdd').format(DateTime.now())}';
     db.streamWorkday(activeProjectId!, workdayId).listen((workday) {
-      if (!mounted) return;
-      if (workday != null) {
-        setState(() => _workdays = [workday]);
+      if (workday != null && mounted) {
+        setState(() {
+          _workdays = [workday];
+        });
       }
     });
   }
 
   Future<void> _exportCsv() async {
-    // Capturamos objetos derivados de context ANTES de los awaits
-    final box = context.findRenderObject() as RenderBox?;
-    final shareOrigin =
-        box != null ? (box.localToGlobal(Offset.zero) & box.size) : null;
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    // 1) Capturar el origen del share ANTES de cualquier await (evita use_build_context_synchronously)
+    final renderBox = mounted ? context.findRenderObject() as RenderBox? : null;
+    final Rect? shareOrigin = renderBox != null
+        ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+        : null;
 
-    // Generar CSV
-    final buffer = StringBuffer('Date,Worked,Base,Extra1,Extra2,Debt\n');
-    for (final w in _workdays) {
+    // 2) Generar CSV
+    final buffer = StringBuffer('Date,Worked,Base,Bank1x,Bank1.5x,Comp1.5x,Debt\n');
+    for (final workday in _workdays) {
       buffer.writeln(
-        '${w.date},${w.totals.workedMin},${w.totals.baseMin},'
-        '${w.totals.extra1Min},${w.totals.extra2Min},${w.totals.debtMin}',
+        '${workday.date},'
+        '${workday.totals.workedMin},'
+        '${workday.totals.baseMin},'
+        '${workday.totals.bank1xMin},'
+        '${workday.totals.bank15Min},'
+        '${workday.totals.comp15Min},'
+        '${workday.totals.debtMin}',
       );
     }
 
-    try {
-      // Guardar fichero
-      final directory = await getApplicationDocumentsDirectory();
-      final file = File('${directory.path}/summary.csv');
-      await file.writeAsString(buffer.toString());
+    // 3) Escribir archivo
+    final directory = await getApplicationDocumentsDirectory();
+    final file = File('${directory.path}/summary.csv');
+    await file.writeAsString(buffer.toString());
 
-      if (!mounted) return;
+    // 4) Verificar que el widget sigue montado antes de usar cualquier cosa relacionada con UI
+    if (!mounted) return;
 
-      // Compartir con API moderna de share_plus (v11+)
-      final params = ShareParams(
-        files: [XFile(file.path)],
-        text: 'Resumen de horas',
-        subject: 'summary.csv',
-        sharePositionOrigin: shareOrigin, // útil/obligatorio en iPad
-      );
+    // 5) Compartir
+    final params = ShareParams(
+      files: [XFile(file.path)],
+      text: 'Resumen de horas',
+      subject: 'summary.csv',
+      sharePositionOrigin: shareOrigin,
+    );
 
-      await SharePlus.instance.share(params);
-
-      // Aviso de éxito (capturado antes de los awaits)
-      messenger?.showSnackBar(
-        const SnackBar(content: Text('CSV exportado y listo para compartir.')),
-      );
-    } catch (e) {
-      // Aviso de error sin usar context tras awaits
-      messenger?.showSnackBar(
-        SnackBar(content: Text('Error al exportar: $e')),
-      );
-    }
+    await SharePlus.instance.share(params);
   }
 
   @override
   Widget build(BuildContext context) {
-    final Totals todayTotals =
-        _workdays.isNotEmpty ? _workdays.first.totals : Totals();
+    final Totals todayTotals = _workdays.isNotEmpty ? _workdays.first.totals : Totals();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Summary'),
+        title: const Text('Resumen'),
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
             onPressed: _exportCsv,
-            tooltip: 'Exportar CSV',
           ),
         ],
       ),
@@ -125,16 +112,14 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Today',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text('Worked: ${todayTotals.workedMin} min'),
+                    Text('Totales de Hoy', style: Theme.of(context).textTheme.headlineSmall),
+                    const Divider(height: 20),
+                    Text('Trabajado: ${todayTotals.workedMin} min'),
                     Text('Base: ${todayTotals.baseMin} min'),
-                    Text('Extra 1: ${todayTotals.extra1Min} min'),
-                    Text('Extra 2: ${todayTotals.extra2Min} min'),
-                    Text('Debt: ${todayTotals.debtMin} min'),
+                    Text('Banco 1x: ${todayTotals.bank1xMin} min'),
+                    Text('Banco 1.5x: ${todayTotals.bank15Min} min'),
+                    Text('Compensado 1.5x: ${todayTotals.comp15Min} min'),
+                    Text('Deuda: ${todayTotals.debtMin} min'),
                   ],
                 ),
               ),

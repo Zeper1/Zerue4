@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:intl/intl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:zerue_app/models/schedule.dart';
 import 'package:zerue_app/models/user.dart';
 import 'package:zerue_app/services/db.dart';
 import 'package:zerue_app/providers/date_provider.dart';
@@ -33,16 +31,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final dateProvider = Provider.of<DateProvider>(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Calendario Mensual'),
-      ),
       body: FutureBuilder<AppUser?>(
         future: _userFuture,
         builder: (context, userSnapshot) {
           if (!userSnapshot.hasData || userSnapshot.data?.activeProjectId == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          final projectId = userSnapshot.data!.activeProjectId!;
           
           return Column(
             children: [

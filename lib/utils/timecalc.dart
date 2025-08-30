@@ -1,66 +1,68 @@
 import 'dart:math';
-import 'package:zerue_app/models/ruleset.dart';
+import 'package:zerue_app/models/shift.dart';
 import 'package:zerue_app/models/workday.dart';
 
-Totals computeTotals(List<Event> events, RuleSet rules) {
+Totals calculateWorkdayTotals({
+  required List<Event> events,
+  required Shift shift,
+  required int precallMinutes,
+  required int mealMinutes,
+}) {
   if (events.isEmpty) {
     return Totals();
   }
 
   events.sort((a, b) => a.ts.compareTo(b.ts));
-
-  Event? inEvent = events.cast<Event?>().firstWhere((e) => e!.kind == 'IN', orElse: () => null);
-  Event? outEvent = events.cast<Event?>().lastWhere((e) => e!.kind == 'OUT', orElse: () => null);
-
+  
+  final inEvent = events.cast<Event?>().firstWhere((e) => e!.kind == 'IN', orElse: () => null);
+  final outEvent = events.cast<Event?>().lastWhere((e) => e!.kind == 'OUT', orElse: () => null);
 
   if (inEvent == null || outEvent == null) {
-    return Totals();
+    return Totals(); // Not a complete workday yet
   }
 
-  int workedSeconds = outEvent.ts.seconds - inEvent.ts.seconds;
+  // 1. Calculate total worked minutes
+  int workedMin = (outEvent.ts.seconds - inEvent.ts.seconds) ~/ 60;
+  
+  // Handle meal breaks. If not explicitly clocked, use the provided mealMinutes.
+  final mealStartEvent = events.cast<Event?>().firstWhere((e) => e!.kind == 'MEAL_START', orElse: () => null);
+  final mealEndEvent = events.cast<Event?>().lastWhere((e) => e!.kind == 'MEAL_END', orElse: () => null);
+  
+  if (mealStartEvent != null && mealEndEvent != null) {
+    workedMin -= (mealEndEvent.ts.seconds - mealStartEvent.ts.seconds) ~/ 60;
+  } else {
+    workedMin -= mealMinutes;
+  }
+  
+  workedMin = max(0, workedMin); // Ensure it's not negative
 
-  List<Event> mealEvents = events.where((e) => e.kind.startsWith('MEAL')).toList();
-  for (int i = 0; i < mealEvents.length; i += 2) {
-    if (i + 1 < mealEvents.length &&
-        mealEvents[i].kind == 'MEAL_START' &&
-        mealEvents[i + 1].kind == 'MEAL_END') {
-      workedSeconds -= (mealEvents[i + 1].ts.seconds - mealEvents[i].ts.seconds);
+  // Apply rounding to the end time *before* calculating overtime
+  if (shift.roundingMinutesEnd > 0) {
+    int remainder = workedMin % shift.roundingMinutesEnd;
+    if (remainder != 0) {
+      workedMin += shift.roundingMinutesEnd - remainder;
     }
   }
 
-  int workedMinutes = (workedSeconds / 60).ceil();
+  // 2. Define base minutes
+  final int baseMin = (shift.baseHours * 60).toInt() + precallMinutes;
 
-  if (rules.roundingMinutes > 0) {
-    workedMinutes = (workedMinutes / rules.roundingMinutes).ceil() * rules.roundingMinutes;
-  }
+  // 3. Distribute minutes into banks
+  int bank1xMin = min(workedMin, baseMin);
+  int bank15Min = max(0, workedMin - baseMin);
 
-  int baseMin = (rules.baseHours * 60).toInt();
-  int debtMin = max(0, baseMin - workedMinutes);
+  // 4. Calculate compensated overtime
+  final double comp15Min = bank15Min * shift.overrunMultiplier;
 
-  int extra1Min = 0;
-  int extra2Min = 0;
-
-  if (rules.overtimeTiers.isNotEmpty) {
-    int overtimeMinutes = max(0, workedMinutes - baseMin);
-    var tier1 = rules.overtimeTiers[0];
-    var tier2 = rules.overtimeTiers.length > 1 ? rules.overtimeTiers[1] : null;
-
-    if (tier2 != null) {
-      int tier1Minutes = ((tier1.gtHours - rules.baseHours) * 60).toInt();
-      int tier2Minutes = ((tier2.gtHours - rules.baseHours) * 60).toInt();
-
-      extra1Min = min(overtimeMinutes, tier2Minutes - tier1Minutes);
-      extra2Min = max(0, overtimeMinutes - (tier2Minutes - tier1Minutes));
-    } else {
-      extra1Min = overtimeMinutes;
-    }
-  }
+  // 5. Calculate debt
+  final int debtMin = max(0, baseMin - workedMin);
 
   return Totals(
-    workedMin: workedMinutes,
+    workedMin: workedMin,
     baseMin: baseMin,
-    extra1Min: extra1Min,
-    extra2Min: extra2Min,
+    bank1xMin: bank1xMin,
+    bank15Min: bank15Min,
+    comp15Min: comp15Min,
     debtMin: debtMin,
   );
 }
